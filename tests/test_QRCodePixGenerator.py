@@ -1,7 +1,7 @@
 import unittest
 import os
 from PIL import Image
-from src.qrcode_generator import generate_pix_qrcode
+from src.qrcode_generator import generate_pix_qrcode, create_pix_payload, crc16
 
 class TestQRCodePixGenerator(unittest.TestCase):
     def setUp(self):
@@ -30,20 +30,24 @@ class TestQRCodePixGenerator(unittest.TestCase):
         with Image.open(self.output_path) as img:
             self.assertEqual(img.format, "PNG")
 
-    def test_generate_qrcode_payload_format(self):
-        """Testa se o payload PIX contém os elementos esperados."""
-        result = generate_pix_qrcode(self.chave_pix, self.valor, self.descricao, self.output_path)
-        
-        # Payload esperado (baseado na lógica da função)
-        expected_payload_substring = (
-            f"00020126{len(self.chave_pix) + 14}0014br.gov.bcb.pix01{len(self.chave_pix)}{self.chave_pix}"
-            f"52040000530398654{len(str(self.valor))}{self.valor:.2f}5802BR59{len(self.descricao)}{self.descricao}6304"
+    def test_create_pix_payload(self):
+        """Testa se o payload PIX é gerado corretamente."""
+        payload = create_pix_payload(self.chave_pix, self.valor, self.descricao)
+        expected = (
+            f"00020126{len(self.chave_pix) + 14:02d}0014br.gov.bcb.pix01{len(self.chave_pix):02d}{self.chave_pix}"
+            f"52040000530398654{len(f'{self.valor:.2f}'):02d}{self.valor:.2f}"
+            f"5802BR59{len(self.descricao):02d}{self.descricao}6304"
         )
-        
-        # Como não temos acesso direto ao payload na função, verificamos se o arquivo foi gerado
-        # Para testar o payload diretamente, seria necessário refatorar a função para retornar o payload
-        self.assertTrue(os.path.exists(self.output_path))
+        self.assertEqual(payload, expected)
 
+    def test_calculate_crc16(self):
+        """Testa o cálculo do CRC16 para um payload conhecido."""
+        # Payload de exemplo do manual do PIX (Banco Central)
+        test_payload = "00020126580014BR.GOV.BCB.PIX0136123e4567-e12b-12d1-a456-426655440000530398654040.005802BR5913Fulano de Tal6008BRASILIA62070503***6304"
+        expected_crc16 = "99FF"  # CRC16 conhecido para este payload
+        result_crc16 = crc16(test_payload)
+        self.assertEqual(result_crc16, expected_crc16)
+    
     def test_generate_qrcode_invalid_valor(self):
         """Testa se a função lida corretamente com valor negativo."""
         with self.assertRaises(ValueError):

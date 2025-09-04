@@ -13,19 +13,18 @@ Ferramenta em Python para gerar QRCodes para pagamentos via PIX.
    git clone https://github.com/adrianoacarvalho/Python_QRCodePix.git
 
 2. Instale as dependências:
-
-pip install -r requirements.txt
+   ```bash
+   pip install -r requirements.txt
 
 3. Configure as chaves PIX e outros parâmetros no arquivo config.py.
 
 ## Exemplo de Uso
-   ```bash
-   from src.qrcode_generator import generate_pix_qrcode
+    from src.qrcode_generator import generate_pix_qrcode
 
-   chave_pix = "sua-chave-pix@exemplo.com"
-   valor = 100.00
-   qrcode_path = generate_pix_qrcode(chave_pix, valor, "Pagamento Exemplo")
-   print(f"QR Code gerado em: {qrcode_path}")
+    chave_pix = "sua-chave-pix@exemplo.com"
+    valor = 100.00
+    qrcode_path = generate_pix_qrcode(chave_pix, valor, "Pagamento Exemplo")
+    print(f"QR Code gerado em: {qrcode_path}")
 
 ## Requisitos
 
